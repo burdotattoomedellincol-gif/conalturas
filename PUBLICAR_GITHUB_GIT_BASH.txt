@@ -1,0 +1,26 @@
+PUBLICAR CONALTURA EN GITHUB DESDE GIT BASH
+
+Nota: el repositorio local ya fue inicializado y tiene un commit. No se pudo crear ni subir el repositorio remoto porque esta sesión no tiene autorización conectada a tu cuenta de GitHub. Crea un repositorio PRIVADO en github.com y no agregues README ni .gitignore al crearlo.
+
+OPCIÓN A — Usar la carpeta del proyecto que descargaste y descomprimiste:
+1. Abre Git Bash dentro de la carpeta Conaltura_Inventario_MVP.
+2. Ejecuta:
+
+   git remote add origin https://github.com/TU-USUARIO/conaltura-inventario.git
+   git push -u origin main
+
+3. GitHub abrirá autenticación en navegador o solicitará autenticarte. No pegues un token en un archivo ni lo guardes en el proyecto.
+
+OPCIÓN B — Usar el archivo bundle si quieres restaurar el repositorio local con su historial:
+
+   git clone Conaltura_Inventario_Demo.bundle conaltura-inventario
+   cd conaltura-inventario
+   git remote add origin https://github.com/TU-USUARIO/conaltura-inventario.git
+   git push -u origin main
+
+Después, en Vercel: Add New > Project > Import Git Repository > selecciona conaltura-inventario > Deploy.
+
+SEGURIDAD:
+- Este repo contiene solo la clave PUBLICABLE de Supabase, nunca service_role.
+- No subas Conaltura_Credenciales_Demo.txt ni otros archivos de contraseñas.
+- Usa un repositorio privado para la práctica.

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario Conaltura - MVP educativo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <section id="authPanel" class="panel" style="max-width:520px;margin:40px auto">
+    <p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
+    <p class="hint">Usa un usuario creado en Supabase Auth.</p>
+    <form id="loginForm" class="form-grid">
+      <label class="wide">Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label class="wide">Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="btn wide" type="submit">Entrar</button><p id="authMessage" class="message wide"></p>
+    </form>
+  </section>
+  <div id="appShell" hidden>
+
+  <header class="topbar">
+    <div><p class="eyebrow">CONALTURA · MVP EDUCATIVO</p><h1>Control de inventario</h1><p class="sub">Salas de ventas · Apartamentos modelo · Bodega central</p></div>
+    <div class="top-actions"><span id="profileStatus" class="status">Sin sesión</span><span id="storageStatus" class="status">Conectando a Supabase…</span><button id="logoutBtn" class="btn secondary">Cerrar sesión</button><button id="exportCsvBtn" class="btn secondary">Exportar CSV</button><button id="backupBtn" class="btn">Descargar respaldo JSON</button></div>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <article class="stat"><span>Artículos registrados</span><strong id="totalItems">0</strong></article>
+      <article class="stat"><span>Unidades totales</span><strong id="totalUnits">0</strong></article>
+      <article class="stat"><span>Valor registrado</span><strong id="totalValue">$0</strong></article>
+      <article class="stat"><span>En bodega</span><strong id="warehouseCount">0</strong></article>
+    </section>
+
+    <section id="itemModule" class="panel">
+      <div class="section-head"><div><p class="eyebrow">MÓDULO 01</p><h2>Registrar / editar artículo</h2></div><span class="hint">El código identifica el artículo y no debe repetirse.</span></div>
+      <form id="itemForm">
+        <input type="hidden" id="editCode">
+        <div class="form-grid">
+          <label>Código<input id="codigo" placeholder="Ej. EL-00099" required></label>
+          <label>Elemento<input id="elemento" placeholder="Ej. Sofá de tres puestos" required></label>
+          <label>Categoría<select id="categoria" required></select></label>
+          <label>Proyecto<select id="proyecto" required></select></label>
+          <label>Agrupación / ubicación<select id="agrupacion" required></select></label>
+          <label>Espacio<input id="espacio" placeholder="Ej. SALA"></label>
+          <label>Cantidad<input id="cantidad" type="number" min="0" value="1" required></label>
+          <label>Estado físico<select id="estadoFisico"><option>Bueno</option><option>Regular</option><option>Dañado</option><option>N/A</option></select></label>
+          <label>Estado de gestión<select id="estadoGestion"><option>Asignado</option><option>En bodega</option><option>En tránsito</option><option>En reparación</option><option>Pendiente de llegada</option><option>En lista de saldos</option><option>De baja</option></select></label>
+          <label>Valor unitario (COP)<input id="valor" type="number" min="0" value="0"></label>
+          <label>Responsable ID<input id="responsable" placeholder="Ej. RESP-02"></label>
+          <label>Foto URL<input id="foto" type="url" placeholder="https://..."></label>
+          <label class="wide">Observaciones<textarea id="observaciones" rows="2"></textarea></label>
+        </div>
+        <div class="form-actions"><button class="btn" type="submit" id="saveBtn">Guardar artículo</button><button class="btn secondary" type="button" id="clearBtn">Limpiar formulario</button><span id="formMessage" class="message"></span></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">MÓDULO 02</p><h2>Consultar inventario</h2></div><span class="hint">Busca por código, nombre o ubicación.</span></div>
+      <div class="filters">
+        <input id="searchInput" placeholder="Buscar artículo...">
+        <select id="filterProject"><option value="">Todos los proyectos</option></select>
+        <select id="filterStatus"><option value="">Todos los estados</option><option>Asignado</option><option>En bodega</option><option>En tránsito</option><option>En reparación</option><option>Pendiente de llegada</option><option>En lista de saldos</option><option>De baja</option></select>
+        <button id="resetFilters" class="btn secondary">Limpiar filtros</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Código</th><th>Elemento</th><th>Proyecto</th><th>Ubicación</th><th>Estado físico</th><th>Gestión</th><th>Cant.</th><th>Valor total</th><th>Acciones</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+      <p id="resultsCount" class="hint"></p>
+    </section>
+
+    <section id="transferModule" class="panel">
+      <div class="section-head"><div><p class="eyebrow">MÓDULO 03</p><h2>Registrar traslado</h2></div><span class="hint">Ejercicio de validaciones IF / ELSE.</span></div>
+      <form id="moveForm" class="move-grid">
+        <label>Código del artículo<input id="moveCode" placeholder="EL-00025" required></label>
+        <label>Ubicación destino<select id="moveDestination" required></select></label>
+        <label>Responsable que registra<input id="moveResponsible" placeholder="RESP-07" required></label>
+        <label>Motivo<input id="moveReason" placeholder="Reutilización / apertura..." required></label>
+        <button class="btn" type="submit">Registrar traslado</button>
+      </form>
+      <p class="hint">La versión de aprendizaje actualiza la ubicación y añade un movimiento al historial. En operación real debe existir aprobación y confirmación de recepción.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><p class="eyebrow">MÓDULO 04</p><h2>Historial de movimientos</h2></div></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Código</th><th>Tipo</th><th>Origen</th><th>Destino</th><th>Registra</th><th>Motivo</th></tr></thead><tbody id="movementBody"></tbody></table></div>
+    </section>
+
+
+    <!-- MÓDULO 05: PLANNER 5D -->
+    <section class="planner-container">
+      <h2>MODELO 3D DEL PROYECTO</h2>
+
+      <div class="planner-controls">
+        <input
+          type="url"
+          id="plannerLink"
+          placeholder="Pega aquí el enlace de Planner 5D"
+        >
+        <button onclick="cargarPlanner()">CARGAR MODELO</button>
+      </div>
+
+      <div class="planner-viewer">
+        <iframe
+          id="plannerFrame"
+          src="https://planner5d.com/editor?s=&source=editor_share&source_platform=project_from_web&source_entity=project&source_entity_id=fd2d37664a8d40dfa47d047bdee3459d&granted_role=viewer&invitation_method=copy&invitation_resolved=1&key=fd2d37664a8d40dfa47d047bdee3459d"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+    </section>
+    <!-- FIN MÓDULO 05 -->
+
+
+
+
+
+    <section class="panel note-panel">
+      <h2>Importante sobre tus datos</h2>
+      <p>Esta versión consulta y guarda el inventario en Supabase. El acceso requiere inicio de sesión. Las reglas por rol y ubicación deben configurarse y probarse antes de usar información empresarial real.</p>
+    </section>
+  </main>
+  <footer>Proyecto de aprendizaje · HTML + CSS + JavaScript · Datos de práctica tomados del archivo entregado</footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

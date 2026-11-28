@@ -1,0 +1,77 @@
+*{box-sizing:border-box} :root{--ink:#18212b;--muted:#657282;--line:#dfe5eb;--paper:#f4f6f8;--navy:#14283f;--gold:#b58b48;--white:#fff}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px}.topbar{background:var(--navy);color:white;padding:28px max(22px,calc((100% - 1250px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.topbar h1{font-size:30px;margin:5px 0}.sub{color:#c5d0dc;margin:0}.eyebrow{font-size:10px;letter-spacing:1.6px;color:var(--gold);font-weight:bold;margin:0 0 8px}.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.status{font-size:12px;color:#d7e6d8}.container{max-width:1250px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:8px}.panel{margin-bottom:18px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px;flex-wrap:wrap}.section-head h2,.panel h2{font-size:19px;margin:0}.hint{font-size:12px;color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:bold;color:#394656}input,select,textarea{width:100%;border:1px solid #cbd4de;border-radius:7px;padding:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #d9c39d;border-color:var(--gold)}.wide{grid-column:span 2}.form-actions{display:flex;align-items:center;gap:10px;margin-top:15px;flex-wrap:wrap}.btn{border:0;border-radius:7px;background:var(--navy);color:white;padding:10px 14px;font-weight:bold;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.secondary{background:#e9edf1;color:#263547}.message{font-size:12px;color:#247447}.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;margin-bottom:14px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;min-width:900px;background:white}th,td{text-align:left;padding:10px;border-bottom:1px solid #e9edf1;font-size:12px;white-space:nowrap}th{background:#f0f3f6;color:#465365}tr:last-child td{border-bottom:0}.action{border:0;background:transparent;color:#174d7b;text-decoration:underline;cursor:pointer;margin-right:7px;padding:0;font-size:12px}.move-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr auto;gap:10px;align-items:end}.note-panel{border-left:4px solid var(--gold)}.note-panel p{line-height:1.6;color:#4c5968}footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}.tag{padding:4px 7px;border-radius:20px;background:#edf2f7;font-size:11px}.empty{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.move-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.form-grid,.filters,.move-grid{grid-template-columns:1fr}.wide{grid-column:span 1}.topbar h1{font-size:24px}.stat strong{font-size:20px}}
+
+
+
+
+
+
+/* VISOR PLANNER 5D RESPONSIVE */
+
+.planner-container {
+  width: 100%;
+  margin: 25px 0;
+  padding: 20px;
+  background: #fff;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.planner-container h2 {
+  margin-bottom: 18px;
+}
+
+.planner-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.planner-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.planner-controls button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #17365d;
+  color: white;
+  cursor: pointer;
+}
+
+.planner-viewer {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eee;
+}
+
+.planner-viewer iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .planner-controls {
+    flex-direction: column;
+  }
+
+  .planner-controls button {
+    width: 100%;
+  }
+
+  .planner-viewer {
+    aspect-ratio: 4 / 3;
+  }
+}

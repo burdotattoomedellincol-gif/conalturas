@@ -1,0 +1,2 @@
+-- Ejecutar supabase/configurar_dependencias.sql para aplicar roles + permisos por dependencia.
+-- Este archivo se conserva como referencia de asignación de roles solamente.
