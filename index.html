@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventario Conaltura - MVP educativo</title>
+  <title>Inventario Conaltura - Proyecto A</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
   <div id="appShell" hidden>
 
   <header class="topbar">
-    <div><p class="eyebrow">CONALTURA · MVP EDUCATIVO</p><h1>Control de inventario</h1><p class="sub">Salas de ventas · Apartamentos modelo · Bodega central</p></div>
+    <div><p class="eyebrow">CONALTURA · INVENTARIO PROYECTO A</p><h1>Inventario · Proyecto A</h1><p class="sub">Apartamento modelo · AGR-A-AM1</p></div>
     <div class="top-actions"><span id="profileStatus" class="status">Sin sesión</span><span id="storageStatus" class="status">Conectando a Supabase…</span><button id="logoutBtn" class="btn secondary">Cerrar sesión</button><button id="exportCsvBtn" class="btn secondary">Exportar CSV</button><button id="backupBtn" class="btn">Descargar respaldo JSON</button></div>
   </header>
 
@@ -101,7 +101,7 @@
       <div class="planner-viewer">
         <iframe
           id="plannerFrame"
-          src="https://planner5d.com/editor?s=&source=editor_share&source_platform=project_from_web&source_entity=project&source_entity_id=fd2d37664a8d40dfa47d047bdee3459d&granted_role=viewer&invitation_method=copy&invitation_resolved=1&key=fd2d37664a8d40dfa47d047bdee3459d"
+          src="about:blank"
           allowfullscreen
           loading="lazy">
         </iframe>
@@ -115,10 +115,10 @@
 
     <section class="panel note-panel">
       <h2>Importante sobre tus datos</h2>
-      <p>Esta versión consulta y guarda el inventario en Supabase. El acceso requiere inicio de sesión. Las reglas por rol y ubicación deben configurarse y probarse antes de usar información empresarial real.</p>
+      <p>Inventario cargado desde Acta_Proyecto_A. El acta no incluye código, categoría, valor ni estado físico/de gestión para cada artículo. Los códigos EL-A se derivan del número de acta; los campos no informados se mantienen vacíos o en 0.</p>
     </section>
   </main>
-  <footer>Proyecto de aprendizaje · HTML + CSS + JavaScript · Datos de práctica tomados del archivo entregado</footer>
+  <footer>Inventario Proyecto A · Fuente: Acta_Proyecto_A · Datos consultados desde Supabase</footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
