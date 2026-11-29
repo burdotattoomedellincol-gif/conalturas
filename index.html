@@ -46,7 +46,7 @@
           <label>Cantidad<input id="cantidad" type="number" min="0" value="1" required></label>
           <label>Estado físico<select id="estadoFisico"><option>Bueno</option><option>Regular</option><option>Dañado</option><option>N/A</option></select></label>
           <label>Estado de gestión<select id="estadoGestion"><option>Asignado</option><option>En bodega</option><option>En tránsito</option><option>En reparación</option><option>Pendiente de llegada</option><option>En lista de saldos</option><option>De baja</option></select></label>
-          <label>Valor unitario (COP)<input id="valor" type="number" min="0" value="0"></label>
+          <label>Valor unitario (COP)<input id="valor" type="number" min="0" value=""></label>
           <label>Responsable ID<input id="responsable" placeholder="Ej. RESP-02"></label>
           <label>Foto URL<input id="foto" type="url" placeholder="https://..."></label>
           <label class="wide">Observaciones<textarea id="observaciones" rows="2"></textarea></label>
@@ -115,7 +115,7 @@
 
     <section class="panel note-panel">
       <h2>Importante sobre tus datos</h2>
-      <p>Inventario cargado desde Acta_Proyecto_A. El acta no incluye código, categoría, valor ni estado físico/de gestión para cada artículo. Los códigos EL-A se derivan del número de acta; los campos no informados se mantienen vacíos o en 0.</p>
+      <p>Inventario cargado desde Acta_Proyecto_A. El acta no incluye código, categoría, valor ni estado físico/de gestión para cada artículo. Los códigos EL-A se derivan del número de acta; los campos no informados se muestran como pendientes y no se contabilizan como $0.</p>
     </section>
   </main>
   <footer>Inventario Proyecto A · Fuente: Acta_Proyecto_A · Datos consultados desde Supabase</footer>
