@@ -4,8 +4,9 @@ ESTADO ACTUAL
 - Supabase ya contiene 158 artículos de la hoja Acta_Proyecto_A (Proyecto A).
 - El número 108 del acta estaba vacío y se omitió.
 - El acta no contiene códigos de inventario; se asignaron códigos EL-A-00001 a EL-A-00159 derivados del número de acta (EL-A-00108 no existe).
-- No se inventaron valores, categorías, fechas de compra ni estados físicos/de gestión: esos campos quedan vacíos o en 0 cuando el esquema lo exige.
-- El resto de las hojas del Excel contiene datos ficticios según la hoja LEEME; no se importan como inventario real.
+- El acta no contiene valores unitarios ni estados físicos/de gestión. Se dejan como NULL (desconocidos), nunca como $0 ni como estados inventados.
+- La hoja Inventario del kit incluye valores y estados de referencia, pero LEEME indica que los datos fuera de Acta_Proyecto_A son ficticios; no se deben atribuir como valores reales de Conaltura.
+- El resto de las hojas del Excel contiene datos ficticios según LEEME; no se importan como inventario real.
 
 ARCHIVOS PRINCIPALES
 - index.html, styles.css, app.js: aplicación web.
@@ -22,7 +23,7 @@ ASIGNACIONES DE ROLES
 - Si agregas proyectos/agrupaciones reales, actualiza sus asignaciones en public.perfil_ubicaciones y las reglas RLS.
 
 SUPABASE
-La base ya fue actualizada y verificada. Para instalar desde cero:
+La base contiene los 158 artículos del acta. Los valores unitarios desconocidos se almacenan como NULL y el frontend muestra “Sin valor”/“Sin estado” en vez de falsear $0. Para instalar desde cero:
 1. Ejecuta supabase/schema.sql.
 2. Ejecuta supabase/importar_acta_proyecto_a.sql.
 3. Ejecuta supabase/configurar_dependencias.sql después de crear las cuentas Auth.
