@@ -1,4 +1,4 @@
--- CONALTURA: permisos por dependencia/agrupación. Ejecutar DESPUÉS de schema.sql y de crear las cuentas Auth.
+-- CONALTURA: permisos por dependencia/agrupación. Ejecutar DESPUÉS de schema.sql y de crear las cuentas Auth. La fuente real cargada es Acta_Proyecto_A / AGR-A-AM1.
 -- La asignación se hace por user_id UUID; no se confía en datos editables del navegador.
 create table if not exists public.perfil_ubicaciones (
   user_id uuid not null references public.perfiles(user_id) on delete cascade,
@@ -80,10 +80,10 @@ using auth.users u
 where pu.user_id=u.id
   and lower(u.email) in ('vendedor.norte@example.com','vendedor.sur@example.com');
 insert into public.perfil_ubicaciones(user_id, agrupacion_id)
-select p.user_id, 'DEMO-N-SV' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.norte@example.com'
+select p.user_id, 'AGR-A-AM1' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.norte@example.com'
 on conflict do nothing;
 insert into public.perfil_ubicaciones(user_id, agrupacion_id)
-select p.user_id, 'DEMO-S-SV' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.sur@example.com'
+select p.user_id, 'AGR-A-AM1' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.sur@example.com'
 on conflict do nothing;
 
 -- Verificación: vendedores deben quedar con una sola agrupación cada uno.
