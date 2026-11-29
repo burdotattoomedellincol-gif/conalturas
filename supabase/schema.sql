@@ -35,7 +35,7 @@ create table if not exists public.inventario (
   cantidad integer not null default 1 check (cantidad >= 0),
   estado_fisico text,
   estado_gestion text,
-  valor_unitario_cop numeric(14,2) not null default 0 check (valor_unitario_cop >= 0),
+  valor_unitario_cop numeric(14,2) default null check (valor_unitario_cop >= 0),
   valor_total_cop numeric(14,2) generated always as (cantidad * valor_unitario_cop) stored,
   fecha_compra date,
   proveedor text,
