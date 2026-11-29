@@ -1,42 +1,48 @@
 CONALTURA INVENTARIO MVP - HTML, CSS, JS + SUPABASE
 
-Este paquete contiene la aplicación y la configuración para los permisos acordados.
+ESTADO ACTUAL
+- Supabase ya contiene 158 artículos de la hoja Acta_Proyecto_A (Proyecto A).
+- El número 108 del acta estaba vacío y se omitió.
+- El acta no contiene códigos de inventario; se asignaron códigos EL-A-00001 a EL-A-00159 derivados del número de acta (EL-A-00108 no existe).
+- No se inventaron valores, categorías, fechas de compra ni estados físicos/de gestión: esos campos quedan vacíos o en 0 cuando el esquema lo exige.
+- El resto de las hojas del Excel contiene datos ficticios según la hoja LEEME; no se importan como inventario real.
 
 ARCHIVOS PRINCIPALES
 - index.html, styles.css, app.js: aplicación web.
-- supabase-config.js: URL y clave PUBLICABLE de Supabase. Nunca colocar service_role/secret key aquí.
-- supabase/schema.sql: esquema base, funciones, políticas iniciales y bucket.
-- supabase/configurar_dependencias.sql: políticas RLS por agrupación y asignaciones demo.
-- supabase/demo_seed.sql: datos de demostración.
-- data.js y archivo Excel: material de apoyo original.
+- supabase-config.js: URL y clave publicable Supabase. Nunca colocar service_role/secret key aquí.
+- supabase/schema.sql: esquema base.
+- supabase/configurar_dependencias.sql: RLS por agrupación y asignaciones de cuentas demo.
+- supabase/importar_acta_proyecto_a.sql: carga reproducible del Acta Proyecto A.
+- data.js: dataset de ejemplo desactivado; el frontend lee desde Supabase.
+- El seed ficticio quedó desactivado para evitar que reemplace o mezcle el inventario real.
 
-ASIGNACIONES DEMO
-- Vendedor Norte: DEMO-N-SV.
-- Vendedor Sur: DEMO-S-SV.
-- Coordinador y Bodega: alcance global operativo.
-- Administrador: acceso global.
+ASIGNACIONES DE ROLES
+- Administrador, Coordinación y Bodega: alcance global operativo.
+- Vendedor Norte y Vendedor Sur (cuentas demo): AGR-A-AM1, única agrupación real disponible en el acta.
+- Si agregas proyectos/agrupaciones reales, actualiza sus asignaciones en public.perfil_ubicaciones y las reglas RLS.
 
-PASOS PARA SUPABASE
-1. Confirma que las cuentas demo estén creadas en Authentication > Users.
-2. En SQL Editor ejecuta supabase/configurar_dependencias.sql COMPLETO. Crea la tabla de asignaciones, reemplaza políticas RLS amplias y actualiza los perfiles demo.
-3. Verifica al final del SQL: Norte debe mostrar {DEMO-N-SV}; Sur {DEMO-S-SV}.
-4. Prueba cada rol en una sesión separada.
+SUPABASE
+La base ya fue actualizada y verificada. Para instalar desde cero:
+1. Ejecuta supabase/schema.sql.
+2. Ejecuta supabase/importar_acta_proyecto_a.sql.
+3. Ejecuta supabase/configurar_dependencias.sql después de crear las cuentas Auth.
+4. En Authentication > URL Configuration registra el dominio de producción.
+5. Prueba con cada rol.
 
 PERMISOS
-- Administrador: acceso global y administración de inventario/movimientos.
+- Administrador: acceso global y administración.
 - Coordinador: acceso global operativo, edición y traslados.
 - Bodega: acceso global operativo, edición y traslados.
-- Vendedores: consulta de inventario, proyectos, ubicaciones e historial dentro de su agrupación.
-- La interfaz oculta módulos de edición/traslado a vendedores; la seguridad real está en RLS de PostgreSQL.
+- Vendedores: consulta dentro de las agrupaciones asignadas.
+- RLS en PostgreSQL es la barrera de seguridad; ocultar módulos en el navegador no sustituye RLS.
 
 IMPORTANTE
-- El SQL utiliza correos demo admin.conaltura@example.com, coord.inventario@example.com, bodega.conaltura@example.com, vendedor.norte@example.com y vendedor.sur@example.com. Si cambiaste correos, edítalos en el SQL.
-- Confirma que DEMO-N-SV y DEMO-S-SV existan en public.ubicaciones.
-- El MVP no implementa formulario de reporte de novedades para vendedores.
-- No guardar contraseñas en el repositorio. Si un TXT de credenciales estuvo publicado, elimínalo del repositorio y cambia esas contraseñas.
+- Los correos demo usados en el SQL: admin.conaltura@example.com, coord.inventario@example.com, bodega.conaltura@example.com, vendedor.norte@example.com y vendedor.sur@example.com.
+- No guardar contraseñas en el repositorio. Si algún TXT de credenciales estuvo publicado, cambia esas contraseñas.
 - La publishable key puede estar en frontend; nunca publiques service_role/secret key.
+- Planner 5D se carga desde un enlace editable en la página y se guarda localmente en el navegador.
 
 PUBLICACIÓN
 1. Conecta el repositorio a Vercel/hosting.
-2. En Supabase Authentication > URL Configuration registra el dominio de producción y URLs de redirección.
+2. Configura la URL de producción en Supabase Authentication.
 3. Prueba inicio/cierre de sesión y cada rol.
