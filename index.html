@@ -5,11 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inventario Conaltura</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+:root{--navy:#164e5b;--gold:#a3c52d;--paper:#f4f7f6;--ink:#203b43;--line:#dce5e3}
+.topbar{background:#fff;color:var(--navy);border-bottom:4px solid var(--gold)}
+.brand-heading{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand-logo{display:block;width:180px;height:auto;object-fit:contain}
+.brand-heading .brand-logo{padding-right:18px;border-right:1px solid var(--line);width:190px}
+.topbar .eyebrow,.panel .eyebrow{color:#507023}
+.topbar .sub,.topbar .status{color:#45636a}
+.btn.secondary{background:#eaf2ef;color:var(--navy)}
+.stat{border-top:3px solid var(--gold)}
+.stat strong,.section-head h2{color:var(--navy)}
+input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#769b26}
+.action{color:#155663}.planner-controls button{background:var(--navy)}
+#authPanel{border-top:4px solid var(--gold);box-shadow:0 12px 35px #164e5b12}
+#authPanel .brand-logo{margin:0 auto 24px}
+#authPanel .form-grid{margin-top:20px;grid-template-columns:1fr}
+#authPanel .wide{grid-column:1}
+@media(max-width:600px){.brand-heading{gap:12px}.brand-heading .brand-logo{width:145px;border:0;padding:0}.topbar{padding:20px}.top-actions{width:100%}}
+  </style>
 </head>
 <body>
 
   <section id="authPanel" class="panel" style="max-width:520px;margin:40px auto">
-    <p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
+    <img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Footer-1.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
     <p class="hint">Usa un usuario creado en Supabase Auth.</p>
     <form id="loginForm" class="form-grid">
       <label class="wide">Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label>
@@ -20,7 +39,7 @@
   <div id="appShell" hidden>
 
   <header class="topbar">
-    <div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div>
+    <div class="brand-heading"><img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Footer-1.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div></div>
     <div class="top-actions"><span id="profileStatus" class="status">Sin sesión</span><span id="storageStatus" class="status">Conectando a Supabase…</span><button id="logoutBtn" class="btn secondary">Cerrar sesión</button><button id="exportCsvBtn" class="btn secondary">Exportar CSV</button><button id="backupBtn" class="btn">Descargar respaldo JSON</button></div>
   </header>
 
