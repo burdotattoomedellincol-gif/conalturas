@@ -107,7 +107,7 @@ function cargarPlanner() {
   try {
     const url = new URL(enlace);
 
-    if (url.protocol !== "https:" || url.hostname !== "planner5d.com") {
+    if (url.protocol !== "https:" || !(url.hostname === "planner5d.com" || url.hostname.endsWith(".planner5d.com"))) {
       alert("Pega un enlace válido de Planner 5D.");
       return;
     }
