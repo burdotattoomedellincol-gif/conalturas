@@ -61,19 +61,29 @@ grant select on public.proyectos, public.ubicaciones, public.perfiles, public.pe
 grant insert, update, delete on public.inventario to authenticated;
 grant insert, update, delete on public.movimientos to authenticated;
 
--- Asignaciones acordadas: vendedor Norte y Sur a su agrupación; coordinación y bodega globales.
-update public.perfiles p set nombre='Administrador académico', rol='administrador' from auth.users u where p.user_id=u.id and u.email='admin.conaltura@example.com';
-update public.perfiles p set nombre='Coordinación de inventario', rol='coordinador' from auth.users u where p.user_id=u.id and u.email='coord.inventario@example.com';
-update public.perfiles p set nombre='Bodega', rol='bodega' from auth.users u where p.user_id=u.id and u.email='bodega.conaltura@example.com';
-update public.perfiles p set nombre='Vendedor Norte', rol='vendedor' from auth.users u where p.user_id=u.id and u.email='vendedor.norte@example.com';
-update public.perfiles p set nombre='Vendedor Sur', rol='vendedor' from auth.users u where p.user_id=u.id and u.email='vendedor.sur@example.com';
+-- Crear/actualizar perfiles para las cinco cuentas demo sin depender del trigger de Auth.
+insert into public.perfiles(user_id,nombre,rol)
+select u.id, v.nombre, v.rol
+from auth.users u
+join (values
+  ('admin.conaltura@example.com','Administrador académico','administrador'),
+  ('coord.inventario@example.com','Coordinación de inventario','coordinador'),
+  ('bodega.conaltura@example.com','Bodega','bodega'),
+  ('vendedor.norte@example.com','Vendedor Norte','vendedor'),
+  ('vendedor.sur@example.com','Vendedor Sur','vendedor')
+) as v(email,nombre,rol) on lower(u.email)=v.email
+on conflict(user_id) do update set nombre=excluded.nombre, rol=excluded.rol;
 
-delete from public.perfil_ubicaciones pu using public.perfiles p where pu.user_id=p.user_id and p.rol='vendedor';
+-- Reiniciar solo asignaciones de estos dos vendedores demo; no tocar otros vendedores.
+delete from public.perfil_ubicaciones pu
+using auth.users u
+where pu.user_id=u.id
+  and lower(u.email) in ('vendedor.norte@example.com','vendedor.sur@example.com');
 insert into public.perfil_ubicaciones(user_id, agrupacion_id)
-select p.user_id, 'DEMO-N-SV' from public.perfiles p join auth.users u on u.id=p.user_id where u.email='vendedor.norte@example.com'
+select p.user_id, 'DEMO-N-SV' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.norte@example.com'
 on conflict do nothing;
 insert into public.perfil_ubicaciones(user_id, agrupacion_id)
-select p.user_id, 'DEMO-S-SV' from public.perfiles p join auth.users u on u.id=p.user_id where u.email='vendedor.sur@example.com'
+select p.user_id, 'DEMO-S-SV' from public.perfiles p join auth.users u on u.id=p.user_id where lower(u.email)='vendedor.sur@example.com'
 on conflict do nothing;
 
 -- Verificación: vendedores deben quedar con una sola agrupación cada uno.
