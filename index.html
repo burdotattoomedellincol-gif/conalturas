@@ -59,6 +59,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
 @media(max-width:650px){.planner-viewer{height:clamp(420px,65svh,620px)}.planner-controls input{flex:0 0 auto;width:100%}.planner-controls button{width:100%}.demo-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-list{grid-template-columns:1fr}.demo-item{flex-wrap:wrap}}
 
 .demo-na{background:#edf0f2;color:#53616b}.demo-summary{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:650px){.demo-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Módulos plegables: títulos siempre visibles */
+main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
+.module-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;background:transparent;border:0;color:inherit;padding:18px 22px;cursor:pointer;font:inherit}
+.module-toggle h2{margin:0;font-size:clamp(17px,2vw,23px);line-height:1.25}
+.module-toggle .eyebrow{margin:0 0 5px}
+.module-chevron{flex:none;width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 5px 5px}
+.module-toggle[aria-expanded="true"] .module-chevron{transform:rotate(225deg);margin-top:8px}
+.module-toggle:focus-visible{outline:2px solid #739b20;outline-offset:-4px}
+.module-body{padding:0 22px 22px;min-width:0}.module-body[hidden]{display:none!important}
+@media(max-width:650px){.module-toggle{padding:16px 14px}.module-body{padding:0 14px 16px}}
   </style>
 </head>
 <body>
@@ -180,5 +191,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="app.js"></script>
+<script>
+(function(){
+ const sections=document.querySelectorAll('main.container > section:not(.stats)');
+ sections.forEach(function(section,index){
+  const heading=section.querySelector('h2');
+  if(!heading)return;
+  const head=heading.closest('.section-head')||heading;
+  const eyebrow=head.querySelector('.eyebrow');
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.className='module-toggle';
+  const label=document.createElement('span');
+  if(eyebrow){const e=document.createElement('span');e.className='eyebrow';e.style.display='block';e.textContent=eyebrow.textContent;label.append(e);}
+  const title=document.createElement('span');title.style.fontSize='clamp(17px,2vw,23px)';title.style.fontWeight='700';title.textContent=heading.textContent;label.append(title);
+  const arrow=document.createElement('span');arrow.className='module-chevron';arrow.setAttribute('aria-hidden','true');toggle.append(label,arrow);
+  const body=document.createElement('div');body.className='module-body';body.id='module-content-'+index;
+  toggle.setAttribute('aria-controls',body.id);
+  const open=heading.textContent.trim()==='Consultar inventario';
+  toggle.setAttribute('aria-expanded',String(open));body.hidden=!open;
+  while(section.firstChild)body.append(section.firstChild);
+  section.classList.add('module-fold');section.append(toggle,body);
+  heading.style.position='absolute';heading.style.width='1px';heading.style.height='1px';heading.style.overflow='hidden';heading.style.clipPath='inset(50%)';
+  if(eyebrow)eyebrow.style.display='none';
+  toggle.addEventListener('click',function(){const expanded=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!expanded));body.hidden=expanded;});
+  section.addEventListener('focusin',function(e){if(body.contains(e.target)&&body.hidden){body.hidden=false;toggle.setAttribute('aria-expanded','true');}});
+ });
+})();
+</script>
 </body>
 </html>
