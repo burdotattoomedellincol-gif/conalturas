@@ -45,6 +45,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
 .topbar .btn.secondary{background:#ffffff12;color:#fff;border:1px solid #ffffff35}
 .topbar .btn:not(.secondary){background:#a3c52d;color:#18200b}
 .topbar .btn:hover{filter:brightness(1.15)}
+ 
+.planner-container{border:1px solid var(--line);padding:clamp(12px,2vw,24px);min-width:0}
+.planner-controls{flex-wrap:wrap}.planner-controls input{min-width:0;flex:1 1 240px}.planner-controls button{flex:0 0 auto}
+.planner-viewer{aspect-ratio:auto;height:clamp(440px,58vw,740px);min-height:0;background:#202020}
+.planner-viewer iframe{height:100%;width:100%;min-height:0;display:block}
+.planner-demo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,24px);margin:0 0 24px}
+.demo-label{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:6px}
+.demo-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.demo-summary>div{border-radius:9px;padding:12px;border:1px solid currentColor}.demo-summary strong{display:block;font-size:24px}.demo-summary span{font-size:12px}
+.demo-good{background:#e6f5eb;color:#17623b}.demo-fair{background:#fff6d8;color:#795800}.demo-warn{background:#ffead8;color:#984400}.demo-bad{background:#fde8e8;color:#a12323}
+.demo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.demo-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--line);border-radius:9px;min-width:0}.demo-item small{display:block;color:var(--muted);margin-top:5px}.demo-state{font-size:11px;font-weight:bold;padding:6px 9px;border-radius:20px;text-align:center;flex-shrink:0}
+@media(max-width:650px){.planner-viewer{height:clamp(420px,65svh,620px)}.planner-controls input{flex:0 0 auto;width:100%}.planner-controls button{width:100%}.demo-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-list{grid-template-columns:1fr}.demo-item{flex-wrap:wrap}}
   </style>
 </head>
 <body>
@@ -142,13 +154,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
 
       <div class="planner-viewer">
         <iframe
-          id="plannerFrame"
+          id="plannerFrame" title="Visor interactivo del modelo 3D"
           src="https://planner5d.com/editor?s=&amp;source=editor_share&amp;source_platform=project_from_web&amp;source_entity=project&amp;source_entity_id=fd2d37664a8d40dfa47d047bdee3459d&amp;granted_role=viewer&amp;invitation_method=copy&amp;invitation_resolved=1&amp;key=fd2d37664a8d40dfa47d047bdee3459d"
           allowfullscreen
           loading="lazy">
         </iframe>
       </div>
     </section>
+    <section class="planner-demo" aria-labelledby="planner-demo-title"><div class="section-head"><div><p class="eyebrow">PROYECTO 1 · APARTAMENTO MODELO</p><h2 id="planner-demo-title">Inventario del modelo 3D</h2></div><span class="demo-label">Datos de demostración</span></div><p class="hint">Listado ilustrativo, independiente del inventario real de Supabase.</p><div class="demo-summary"><div class="demo-good"><strong>4</strong><span>Bueno</span></div><div class="demo-fair"><strong>2</strong><span>Regular</span></div><div class="demo-warn"><strong>2</strong><span>Reparación</span></div><div class="demo-bad"><strong>2</strong><span>Mal estado</span></div></div><div class="demo-list" role="list"><article class="demo-item" role="listitem"><div><strong>Sofá de tres puestos</strong><small>Sala · 1 unidad</small></div><span class="demo-state demo-good">Bueno</span></article><article class="demo-item" role="listitem"><div><strong>Mesa de centro</strong><small>Sala · 1 unidad</small></div><span class="demo-state demo-good">Bueno</span></article><article class="demo-item" role="listitem"><div><strong>Sillas de comedor</strong><small>Comedor · 4 unidades</small></div><span class="demo-state demo-fair">Regular</span></article><article class="demo-item" role="listitem"><div><strong>Nevera</strong><small>Cocina · 1 unidad</small></div><span class="demo-state demo-good">Bueno</span></article><article class="demo-item" role="listitem"><div><strong>Horno</strong><small>Cocina · 1 unidad</small></div><span class="demo-state demo-warn">Requiere reparación</span></article><article class="demo-item" role="listitem"><div><strong>Cama doble</strong><small>Habitación principal · 1 unidad</small></div><span class="demo-state demo-good">Bueno</span></article><article class="demo-item" role="listitem"><div><strong>Mesa de noche</strong><small>Habitación principal · 2 unidades</small></div><span class="demo-state demo-fair">Regular</span></article><article class="demo-item" role="listitem"><div><strong>Espejo</strong><small>Baño · 1 unidad</small></div><span class="demo-state demo-bad">Mal estado</span></article><article class="demo-item" role="listitem"><div><strong>Silla exterior</strong><small>Balcón · 2 unidades</small></div><span class="demo-state demo-warn">Requiere reparación</span></article><article class="demo-item" role="listitem"><div><strong>Lámpara de pie</strong><small>Sala · 1 unidad</small></div><span class="demo-state demo-bad">Mal estado</span></article></div></section>
     <!-- FIN MÓDULO 05 -->
 
 
