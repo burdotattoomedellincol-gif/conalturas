@@ -1,5 +1,5 @@
 -- Conaltura Inventario MVP - Supabase/PostgreSQL
--- Ejecutar primero schema.sql y luego seed.sql en el SQL Editor.
+-- Ejecutar schema.sql, importar_acta_proyecto_a.sql y configurar_dependencias.sql en ese orden.
 create extension if not exists pgcrypto;
 
 create table if not exists public.proyectos (
@@ -93,9 +93,9 @@ alter table public.inventario enable row level security;
 alter table public.movimientos enable row level security;
 
 drop policy if exists "authenticated read projects" on public.proyectos;
-create policy "authenticated read projects" on public.proyectos for select to authenticated using (true);
+create policy "authenticated read projects" on public.proyectos for select to authenticated using (public.current_app_role() in ('administrador','coordinador','bodega'));
 drop policy if exists "authenticated read locations" on public.ubicaciones;
-create policy "authenticated read locations" on public.ubicaciones for select to authenticated using (true);
+create policy "authenticated read locations" on public.ubicaciones for select to authenticated using (public.current_app_role() in ('administrador','coordinador','bodega'));
 drop policy if exists "users read own profile" on public.perfiles;
 create policy "users read own profile" on public.perfiles for select to authenticated
 using (user_id=auth.uid() or public.current_app_role()='administrador');
@@ -105,7 +105,7 @@ using (public.current_app_role()='administrador') with check (public.current_app
 
 drop policy if exists "authenticated inventory access" on public.inventario;
 drop policy if exists "inventory read authenticated" on public.inventario;
-create policy "inventory read authenticated" on public.inventario for select to authenticated using (true);
+create policy "inventory read authenticated" on public.inventario for select to authenticated using (public.current_app_role() in ('administrador','coordinador','bodega'));
 drop policy if exists "inventory write warehouse admin" on public.inventario;
 create policy "inventory write warehouse admin" on public.inventario for insert to authenticated
 with check (public.current_app_role() in ('administrador','coordinador','bodega'));
@@ -119,7 +119,7 @@ using (public.current_app_role() in ('administrador','coordinador'));
 
 drop policy if exists "authenticated movements access" on public.movimientos;
 drop policy if exists "movements read authenticated" on public.movimientos;
-create policy "movements read authenticated" on public.movimientos for select to authenticated using (true);
+create policy "movements read authenticated" on public.movimientos for select to authenticated using (public.current_app_role() in ('administrador','coordinador','bodega'));
 drop policy if exists "movements insert authenticated" on public.movimientos;
 create policy "movements insert authenticated" on public.movimientos for insert to authenticated
 with check (public.current_app_role() in ('administrador','coordinador','bodega','vendedor'));
