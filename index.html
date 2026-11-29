@@ -23,12 +23,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
 #authPanel .form-grid{margin-top:20px;grid-template-columns:1fr}
 #authPanel .wide{grid-column:1}
 @media(max-width:600px){.brand-heading{gap:12px}.brand-heading .brand-logo{width:145px;border:0;padding:0}.topbar{padding:20px}.top-actions{width:100%}}
+
+/* Identidad institucional: ajustes exclusivamente visuales */
+.topbar{padding-top:24px;padding-bottom:24px;box-shadow:0 3px 16px rgba(20,78,91,.07)}
+.brand-heading{gap:24px;flex-wrap:nowrap}
+.brand-heading .brand-logo{width:174px;max-width:100%;height:auto;max-height:72px;object-fit:contain;padding:0;border:0;background:transparent}
+.brand-heading>div{border-left:1px solid var(--line);padding-left:24px}
+.topbar h1{font-size:clamp(21px,2.3vw,29px);letter-spacing:-.6px;line-height:1.2}
+.topbar .eyebrow{font-size:10px;letter-spacing:1.8px}
+.top-actions .btn{border-radius:8px}
+#authPanel{width:calc(100% - 32px);padding:32px}
+#authPanel .brand-logo{width:210px;max-width:85%;height:auto;max-height:100px;background:transparent;margin:0 auto 30px;object-fit:contain}
+#authPanel h2{font-size:25px;letter-spacing:-.5px;color:var(--navy)}
+@media(max-width:600px){.brand-heading{flex-wrap:wrap;gap:16px}.brand-heading .brand-logo{width:150px}.brand-heading>div{border-left:0;padding-left:0;width:100%}#authPanel{padding:24px}}
   </style>
 </head>
 <body>
 
   <section id="authPanel" class="panel" style="max-width:520px;margin:40px auto">
-    <img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Footer-1.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
+    <img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Menu-Sup.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
     <p class="hint">Usa un usuario creado en Supabase Auth.</p>
     <form id="loginForm" class="form-grid">
       <label class="wide">Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label>
@@ -39,7 +52,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #d2e5a0;border-color:#
   <div id="appShell" hidden>
 
   <header class="topbar">
-    <div class="brand-heading"><img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Footer-1.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div></div>
+    <div class="brand-heading"><img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Menu-Sup.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div></div>
     <div class="top-actions"><span id="profileStatus" class="status">Sin sesión</span><span id="storageStatus" class="status">Conectando a Supabase…</span><button id="logoutBtn" class="btn secondary">Cerrar sesión</button><button id="exportCsvBtn" class="btn secondary">Exportar CSV</button><button id="backupBtn" class="btn">Descargar respaldo JSON</button></div>
   </header>
 
