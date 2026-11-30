@@ -10,8 +10,9 @@ function mostrarMensaje(texto){$('formMessage').textContent=texto;}
 function authMessage(texto){$('authMessage').textContent=texto;}
 function claseEstado(){return 'tag';}
 async function cargarPerfil(){
-  const {data,error}=await dbClient.from('perfiles').select('nombre,rol').eq('user_id',(await dbClient.auth.getUser()).data.user.id).single();
+  const {data,error}=await dbClient.from('perfiles').select('nombre,rol,responsable_id').eq('user_id',(await dbClient.auth.getUser()).data.user.id).single();
   if(error) throw error;
+  if(!data || data.rol==='inactivo') throw new Error('Cuenta no habilitada para Inventario Conaltura');
   perfilActual=data;
   const rol=data.rol;
   $('profileStatus').textContent=`${data.nombre || 'Usuario'} · ${rol}`;
@@ -19,7 +20,9 @@ async function cargarPerfil(){
   $('itemModule').hidden=!puedeGestionar;
   $('transferModule').hidden=!puedeGestionar;
   $('exportCsvBtn').hidden=false;
-  $('backupBtn').hidden=false;
+  $('backupBtn').hidden=rol!=='administrador';
+  document.querySelectorAll('.planner-container,.planner-demo').forEach(el=>el.hidden=rol==='bodega');
+  if($('moveResponsible')) { $('moveResponsible').value=data.responsable_id||''; $('moveResponsible').readOnly=!!data.responsable_id; }
 }
 async function cargarDatos(){
   status('Consultando Supabase…');
@@ -50,7 +53,7 @@ function mostrarInventario(){
  const lista=datos.inventory.filter(i=>(String(i.Codigo).toLowerCase().includes(texto)||String(i.Elemento).toLowerCase().includes(texto)||String(i.Agrupacion_ID).toLowerCase().includes(texto))&&(!proyecto||i.Proyecto_ID===proyecto)&&(!estado||i.Estado_gestion===estado));
  const tbody=$('inventoryBody');tbody.innerHTML='';
  if(!lista.length)tbody.innerHTML='<tr><td colspan="9" class="empty">No se encontraron artículos.</td></tr>';
- lista.forEach(i=>{const tr=document.createElement('tr');const acciones=perfilActual&&['administrador','coordinador','bodega'].includes(perfilActual.rol)?`<button class="action" data-edit="${escapeHTML(i.Codigo)}">Editar</button> <button class="action" data-state="${escapeHTML(i.Codigo)}">Estado</button>`:'Solo consulta';tr.innerHTML=`<td>${escapeHTML(i.Codigo)}</td><td>${escapeHTML(i.Elemento)}</td><td>${escapeHTML(i.Proyecto_ID)}</td><td>${escapeHTML(i.Agrupacion_ID)}</td><td><span class="${claseEstado()}">${escapeHTML(i.Estado_fisico||'Sin estado')}</span></td><td><span class="${claseEstado()}">${escapeHTML(i.Estado_gestion||'Sin estado')}</span></td><td>${escapeHTML(i.Cantidad)}</td><td>${dinero(i.Valor_total_COP)}</td><td>${acciones}</td>`;tbody.appendChild(tr);});
+ lista.forEach(i=>{const tr=document.createElement('tr');const acciones=perfilActual&&['administrador','coordinador','bodega'].includes(perfilActual.rol)?`<button class="action" data-edit="${escapeHTML(i.Codigo)}">Editar</button> <button class="action" data-state="${escapeHTML(i.Codigo)}">Estado</button>`:perfilActual?.rol==='vendedor'?`<button class="action" data-state="${escapeHTML(i.Codigo)}">Estado físico</button>`:'Solo consulta';tr.innerHTML=`<td>${escapeHTML(i.Codigo)}</td><td>${escapeHTML(i.Elemento)}</td><td>${escapeHTML(i.Proyecto_ID)}</td><td>${escapeHTML(i.Agrupacion_ID)}</td><td><span class="${claseEstado()}">${escapeHTML(i.Estado_fisico||'Sin estado')}</span></td><td><span class="${claseEstado()}">${escapeHTML(i.Estado_gestion||'Sin estado')}</span></td><td>${escapeHTML(i.Cantidad)}</td><td>${dinero(i.Valor_total_COP)}</td><td>${acciones}</td>`;tbody.appendChild(tr);});
  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editarArticulo(b.dataset.edit)));
  tbody.querySelectorAll('[data-state]').forEach(b=>b.addEventListener('click',()=>cambiarEstado(b.dataset.state)));
  $('resultsCount').textContent=`Mostrando ${lista.length} de ${datos.inventory.length} registros.`;
@@ -64,9 +67,9 @@ async function guardarArticulo(event){event.preventDefault();const edit=$('editC
  await cargarDatos();cargarSelectores();actualizarPantalla();limpiarFormulario();mostrarMensaje(edit?'Artículo actualizado en Supabase.':'Artículo creado en Supabase.');
 }
 function editarArticulo(codigo){const i=datos.inventory.find(x=>x.Codigo===codigo);if(!i)return;$('editCode').value=i.Codigo;$('codigo').value=i.Codigo;$('codigo').readOnly=true;$('elemento').value=i.Elemento||'';$('categoria').value=i.Categoria||CATEGORIAS[0];$('proyecto').value=i.Proyecto_ID||'';$('agrupacion').value=i.Agrupacion_ID||'';$('espacio').value=i.Espacio||'';$('cantidad').value=i.Cantidad??1;$('estadoFisico').value=i.Estado_fisico||'';$('estadoGestion').value=i.Estado_gestion||'';$('valor').value=i.Valor_unitario_COP??'';$('responsable').value=i.Responsable_ID||'';$('foto').value=i.Foto_URL||'';$('observaciones').value=i.Observaciones||'';$('saveBtn').textContent='Actualizar artículo';window.scrollTo({top:0,behavior:'smooth'});}
-async function cambiarEstado(codigo){const i=datos.inventory.find(x=>x.Codigo===codigo);if(!i)return;const op=prompt('Nuevo estado de gestión:\n1 Asignado\n2 En bodega\n3 En tránsito\n4 En reparación\n5 En lista de saldos\n6 De baja','1');if(op===null)return;const map={'1':'Asignado','2':'En bodega','3':'En tránsito','4':'En reparación','5':'En lista de saldos','6':'De baja'};if(!map[op]){alert('Opción no válida.');return;}const patch={estado_gestion:map[op]};if(op==='2')patch.agrupacion_id='AGR-BOD';const {error}=await dbClient.from('inventario').update(patch).eq('codigo',codigo);if(error){alert(error.message);return;}await cargarDatos();actualizarPantalla();}
+async function cambiarEstado(codigo){if(perfilActual?.rol==='vendedor'){const op=prompt('Estado físico: 1 Bueno, 2 Regular, 3 Dañado, 4 N/A');if(op===null)return;const estado={'1':'Bueno','2':'Regular','3':'Dañado','4':'N/A'}[op];if(!estado){alert('Opción no válida');return;}const {error}=await dbClient.rpc('actualizar_estado_responsable',{p_codigo:codigo,p_estado:estado});if(error){alert(error.message);return;}await cargarDatos();actualizarPantalla();return;}const i=datos.inventory.find(x=>x.Codigo===codigo);if(!i)return;const op=prompt('Nuevo estado de gestión:\n1 Asignado\n2 En bodega\n3 En tránsito\n4 En reparación\n5 En lista de saldos\n6 De baja','1');if(op===null)return;const map={'1':'Asignado','2':'En bodega','3':'En tránsito','4':'En reparación','5':'En lista de saldos','6':'De baja'};if(!map[op]){alert('Opción no válida.');return;}const patch={estado_gestion:map[op]};if(op==='2')patch.agrupacion_id='AGR-BOD';const {error}=await dbClient.from('inventario').update(patch).eq('codigo',codigo);if(error){alert(error.message);return;}await cargarDatos();actualizarPantalla();}
 function limpiarFormulario(){$('itemForm').reset();$('editCode').value='';$('codigo').readOnly=false;$('cantidad').value=1;$('valor').value='';$('saveBtn').textContent='Guardar artículo';}
-async function registrarTraslado(event){event.preventDefault();const codigo=$('moveCode').value.trim().toUpperCase(),destino=$('moveDestination').value,responsable=$('moveResponsible').value.trim(),motivo=$('moveReason').value.trim();const i=datos.inventory.find(x=>x.Codigo===codigo);if(!i){alert('No existe ese código.');return;}if(i.Estado_gestion==='De baja'){alert('El artículo está dado de baja.');return;}if(i.Estado_gestion==='En tránsito'){alert('El artículo ya figura en tránsito.');return;}if(i.Agrupacion_ID===destino){alert('El artículo ya está en esa ubicación.');return;}status('Registrando traslado…');const {data,error}=await dbClient.rpc('registrar_traslado',{p_codigo:codigo,p_destino:destino,p_responsable:responsable,p_motivo:motivo});if(error){status('Error de traslado');alert(error.message);return;}await cargarDatos();actualizarPantalla();$('moveForm').reset();alert(`Traslado ${data} registrado en Supabase.`);}
+async function registrarTraslado(event){event.preventDefault();const codigo=$('moveCode').value.trim().toUpperCase(),destino=$('moveDestination').value,responsable=perfilActual?.responsable_id||$('moveResponsible').value.trim(),motivo=$('moveReason').value.trim();const i=datos.inventory.find(x=>x.Codigo===codigo);if(!i){alert('No existe ese código.');return;}if(i.Estado_gestion==='De baja'){alert('El artículo está dado de baja.');return;}if(i.Estado_gestion==='En tránsito'){alert('El artículo ya figura en tránsito.');return;}if(i.Agrupacion_ID===destino){alert('El artículo ya está en esa ubicación.');return;}status('Registrando traslado…');const {data,error}=await dbClient.rpc('registrar_traslado',{p_codigo:codigo,p_destino:destino,p_responsable:responsable,p_motivo:motivo});if(error){status('Error de traslado');alert(error.message);return;}await cargarDatos();actualizarPantalla();$('moveForm').reset();alert(`Traslado ${data} registrado en Supabase.`);}
 function mostrarMovimientos(){const tbody=$('movementBody');tbody.innerHTML='';datos.movements.slice(0,100).forEach(m=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeHTML(m.Mov_ID)}</td><td>${escapeHTML(m.Fecha)}</td><td>${escapeHTML(m.Codigo)}</td><td>${escapeHTML(m.Tipo)}</td><td>${escapeHTML(m.Origen)}</td><td>${escapeHTML(m.Destino)}</td><td>${escapeHTML(m['Registra (Responsable_ID)'])}</td><td>${escapeHTML(m.Motivo)}</td>`;tbody.appendChild(tr);});}
 function exportarCSV(){const cols=['Codigo','Proyecto_ID','Agrupacion_ID','Espacio','Elemento','Categoria','Cantidad','Estado_fisico','Estado_gestion','Valor_unitario_COP','Valor_total_COP','Fecha_compra','Proveedor','Reparaciones','Foto_URL','Observaciones'];const rows=datos.inventory.map(i=>cols.map(c=>'"'+String(i[c]??'').replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\uFEFF'+cols.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});descargarBlob(blob,'inventario_conaltura.csv');}
 function descargarRespaldo(){descargarBlob(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}),'respaldo_conaltura.json');}
@@ -75,8 +78,8 @@ function actualizarPantalla(){actualizarResumen();mostrarInventario();mostrarMov
 async function entrar(email,password){const {error}=await dbClient.auth.signInWithPassword({email,password});if(error)throw error;}
 async function cargarSesion(session){
  if(!session){perfilActual=null;$('authPanel').hidden=false;$('appShell').hidden=true;$('profileStatus').textContent='Sin sesión';return;}
- $('authPanel').hidden=true;$('appShell').hidden=false;
- try{await cargarPerfil();await cargarDatos();cargarSelectores();actualizarPantalla();}
+ $('appShell').hidden=true;
+ try{await cargarPerfil();await cargarDatos();cargarSelectores();actualizarPantalla();$('authPanel').hidden=true;$('appShell').hidden=false;}
  catch(err){status('Error de conexión');$('authPanel').hidden=false;$('appShell').hidden=true;authMessage('No se pudo cargar tu perfil o tus datos: '+err.message);await dbClient.auth.signOut();}
 }
 async function iniciar(){
@@ -87,7 +90,7 @@ async function iniciar(){
  $('itemForm').addEventListener('submit',guardarArticulo);$('clearBtn').addEventListener('click',limpiarFormulario);$('moveForm').addEventListener('submit',registrarTraslado);
  $('exportCsvBtn').addEventListener('click',exportarCSV);$('backupBtn').addEventListener('click',descargarRespaldo);$('searchInput').addEventListener('input',mostrarInventario);$('filterProject').addEventListener('change',mostrarInventario);$('filterStatus').addEventListener('change',mostrarInventario);$('resetFilters').addEventListener('click',()=>{$('searchInput').value='';$('filterProject').value='';$('filterStatus').value='';mostrarInventario();});
  $('authPanel').hidden=false;$('appShell').hidden=true;
- dbClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){queueMicrotask(()=>cargarSesion(session));}});
+ dbClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){setTimeout(()=>cargarSesion(session),0);}});
  const {data:{session}}=await dbClient.auth.getSession();await cargarSesion(session);
 }
 document.addEventListener('DOMContentLoaded',iniciar);
