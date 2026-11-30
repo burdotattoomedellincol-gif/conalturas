@@ -82,11 +82,17 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
 #authPanel .message:empty{display:none}
  .demo-state{display:inline-flex;align-items:center;gap:8px;white-space:normal}.demo-state::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp);animation:estado-luz 2.4s ease-in-out infinite}.demo-good{--lamp:#22c55e}.demo-fair{--lamp:#eab308}.demo-warn{--lamp:#f97316}.demo-bad{--lamp:#ef4444}.demo-na{--lamp:#94a3b8}@keyframes estado-luz{0%,100%{opacity:.65;box-shadow:0 0 3px var(--lamp)}50%{opacity:1;box-shadow:0 0 12px 3px var(--lamp)}}@media(prefers-reduced-motion:reduce){.demo-state::before{animation:none}}[hidden]{display:none!important}
   .foto-panel{display:grid;gap:10px;min-width:0}.foto-panel input[type=file]{max-width:100%}#fotoPreview{width:100%;max-width:320px;max-height:240px;object-fit:contain;border-radius:10px}.foto-mini{width:64px;height:64px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px;flex:none}</style>
+
+<style>
+.brand-heading .brand-logo{width:clamp(120px,16vw,174px);max-width:100%;height:auto;max-height:none;object-fit:contain;flex-shrink:0;background:transparent}
+#authPanel .brand-logo{width:clamp(150px,45vw,230px);max-width:85%;height:auto;max-height:none;object-fit:contain;margin:0 auto 24px;background:transparent}
+@media(max-width:600px){.brand-heading .brand-logo{width:145px;max-width:100%;height:auto}.brand-heading{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 
   <section id="authPanel" class="panel" style="max-width:520px;margin:40px auto">
-    <img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Menu-Sup.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
+    <img class="brand-logo" src="./LOGO-CONALTURA-VECTORIZADO-blanco-300x155.png" alt="Conaltura" width="300" height="155"><p class="eyebrow">CONALTURA · ACCESO</p><h2>Iniciar sesión</h2>
     <p class="hint">Usa un usuario creado en Supabase Auth.</p>
     <form id="loginForm" class="form-grid">
       <label class="wide">Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label>
@@ -97,7 +103,7 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
   <div id="appShell" hidden>
 
   <header class="topbar">
-    <div class="brand-heading"><img class="brand-logo" src="https://www.conaltura.com/wp-content/uploads/2024/03/Logo-Menu-Sup.png" alt="Conaltura" width="180" height="65" referrerpolicy="no-referrer"><div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div></div>
+    <div class="brand-heading"><img class="brand-logo" src="./LOGO-CONALTURA-VECTORIZADO-blanco-300x155.png" alt="Conaltura" width="300" height="155"><div><p class="eyebrow">CONALTURA · INVENTARIO VIVO</p><h1>Inventario por proyectos</h1><p class="sub">Consulta según tus permisos</p></div></div>
     <div class="top-actions"><span id="profileStatus" class="status">Sin sesión</span><span id="storageStatus" class="status">Conectando a Supabase…</span><button id="logoutBtn" class="btn secondary">Cerrar sesión</button><button id="exportCsvBtn" class="btn secondary">Exportar CSV</button><button id="backupBtn" class="btn">Descargar respaldo JSON</button></div>
   </header>
 
