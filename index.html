@@ -81,7 +81,7 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
 #authPanel .message{color:#f5e5b0}
 #authPanel .message:empty{display:none}
  .demo-state{display:inline-flex;align-items:center;gap:8px;white-space:normal}.demo-state::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp);animation:estado-luz 2.4s ease-in-out infinite}.demo-good{--lamp:#22c55e}.demo-fair{--lamp:#eab308}.demo-warn{--lamp:#f97316}.demo-bad{--lamp:#ef4444}.demo-na{--lamp:#94a3b8}@keyframes estado-luz{0%,100%{opacity:.65;box-shadow:0 0 3px var(--lamp)}50%{opacity:1;box-shadow:0 0 12px 3px var(--lamp)}}@media(prefers-reduced-motion:reduce){.demo-state::before{animation:none}}[hidden]{display:none!important}
-  </style>
+  .foto-panel{display:grid;gap:10px;min-width:0}.foto-panel input[type=file]{max-width:100%}#fotoPreview{width:100%;max-width:320px;max-height:240px;object-fit:contain;border-radius:10px}.foto-mini{width:64px;height:64px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px;flex:none}</style>
 </head>
 <body>
 
@@ -125,7 +125,7 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
           <label>Estado de gestión<select id="estadoGestion"><option value="" selected>Sin definir</option><option>Asignado</option><option>En bodega</option><option>En tránsito</option><option>En reparación</option><option>Pendiente de llegada</option><option>En lista de saldos</option><option>De baja</option></select></label>
           <label>Valor unitario (COP)<input id="valor" type="number" min="0" value=""></label>
           <label>Responsable ID<input id="responsable" placeholder="Ej. RESP-02"></label>
-          <label>Foto URL<input id="foto" type="url" placeholder="https://..."></label>
+          <div class="wide foto-panel"><label>Adjuntar fotografía<input id="fotoArchivo" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Tomar foto con la cámara<input id="fotoCamara" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><p class="hint">JPG, PNG o WebP · Máximo 5 MB</p><label>O ingresar enlace de la foto<input id="foto" type="url" placeholder="https://..."></label><img id="fotoPreview" alt="Vista previa de la fotografía" hidden><label><input id="quitarFoto" type="checkbox" style="width:auto"> Quitar fotografía actual</label></div>
           <label class="wide">Observaciones<textarea id="observaciones" rows="2"></textarea></label>
         </div>
         <div class="form-actions"><button class="btn" type="submit" id="saveBtn">Guardar artículo</button><button class="btn secondary" type="button" id="clearBtn">Limpiar formulario</button><span id="formMessage" class="message"></span></div>
