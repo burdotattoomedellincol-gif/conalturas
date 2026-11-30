@@ -14,7 +14,7 @@ async function cargarPerfil(){
   if(error) throw error;
   if(!data || data.rol==='inactivo') throw new Error('Cuenta no habilitada para Inventario Conaltura');
   perfilActual=data;
-  const rol=data.rol;
+  const rol=data.rol;if($('adminResponsables'))$('adminResponsables').hidden=rol!=='administrador';
   $('profileStatus').textContent=`${data.nombre || 'Usuario'} · ${rol}`;
   const puedeGestionar=['administrador','coordinador','bodega'].includes(rol);
   $('itemModule').hidden=!puedeGestionar;
@@ -81,7 +81,7 @@ function mostrarMovimientos(){const tbody=$('movementBody');tbody.innerHTML='';d
 function exportarCSV(){const cols=['Codigo','Proyecto_ID','Agrupacion_ID','Espacio','Elemento','Categoria','Cantidad','Estado_fisico','Estado_gestion','Valor_unitario_COP','Valor_total_COP','Fecha_compra','Proveedor','Reparaciones','Foto_URL','Observaciones'];const rows=datos.inventory.map(i=>cols.map(c=>'"'+String(i[c]??'').replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\uFEFF'+cols.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});descargarBlob(blob,'inventario_conaltura.csv');}
 function descargarRespaldo(){descargarBlob(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}),'respaldo_conaltura.json');}
 function descargarBlob(blob,nombre){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=nombre;a.click();URL.revokeObjectURL(url);}
-function actualizarPantalla(){actualizarResumen();mostrarInventario();mostrarMovimientos();mostrarInventarioPlanner();}
+function actualizarPantalla(){actualizarResumen();mostrarInventario();mostrarMovimientos();mostrarInventarioPlanner();if(perfilActual?.rol==='administrador')cargarAdminResponsables().catch(e=>{$('adminMensaje').textContent=e.message;});}
 async function entrar(email,password){const {error}=await dbClient.auth.signInWithPassword({email,password});if(error)throw error;}
 async function cargarSesion(session){
  if(!session){perfilActual=null;$('authPanel').hidden=false;$('appShell').hidden=true;$('profileStatus').textContent='Sin sesión';return;}
@@ -165,3 +165,19 @@ async function hidratarFotos(root){for(const img of root.querySelectorAll('img[d
 let previewBlob=null,previewVersion=0;
 async function vistaFoto(ref,file){const img=$('fotoPreview');if(!img)return;const version=++previewVersion;if(previewBlob){URL.revokeObjectURL(previewBlob);previewBlob=null;}img.hidden=true;img.removeAttribute('src');let url;if(file){previewBlob=URL.createObjectURL(file);url=previewBlob;}else{url=await resolverFoto(ref);}if(version!==previewVersion)return;if(url){img.onerror=()=>img.hidden=true;img.src=url;img.hidden=false;}}
 document.addEventListener('DOMContentLoaded',()=>{for(const id of ['fotoArchivo','fotoCamara']){$(id)?.addEventListener('change',()=>{const f=$(id).files[0];if(!f)return;try{validarFoto(f);$(id==='fotoArchivo'?'fotoCamara':'fotoArchivo').value='';$('quitarFoto').checked=false;vistaFoto(null,f);}catch(e){$(id).value='';alert(e.message);}});}$('foto')?.addEventListener('change',()=>{if($('fotoArchivo')){$('fotoArchivo').value='';$('fotoCamara').value='';$('quitarFoto').checked=false;vistaFoto($('foto').value);}});$('quitarFoto')?.addEventListener('change',()=>{if($('quitarFoto').checked){$('fotoArchivo').value='';$('fotoCamara').value='';$('foto').value='';vistaFoto(null);}});});
+
+let adminEmpleados=[],adminAsignaciones=[],adminSeleccion=new Set();
+async function cargarAdminResponsables(){
+ if(perfilActual?.rol!=='administrador'||!$('adminEmpleado'))return;
+ const [p,a,h]=await Promise.all([dbClient.from('perfiles').select('user_id,nombre,rol,responsable_id').not('responsable_id','is',null).neq('rol','administrador').order('responsable_id'),dbClient.from('perfil_ubicaciones').select('user_id,agrupacion_id'),dbClient.from('historial_responsabilidades').select('*').order('fecha',{ascending:false}).limit(30)]);
+ for(const r of [p,a,h])if(r.error)throw r.error;
+ adminEmpleados=p.data;adminAsignaciones=a.data;const sel=$('adminEmpleado'),prev=sel.value;
+ sel.innerHTML=adminEmpleados.map(e=>'<option value="'+escapeHTML(e.user_id)+'">'+escapeHTML(e.responsable_id+' · '+e.nombre)+'</option>').join('');
+ if(adminEmpleados.some(e=>e.user_id===prev))sel.value=prev;
+ $('adminDistribucion').innerHTML=adminEmpleados.map(e=>'<p><strong>'+escapeHTML(e.responsable_id+' · '+e.nombre)+'</strong> — '+escapeHTML(e.rol)+' · '+escapeHTML(adminAsignaciones.filter(a=>a.user_id===e.user_id).map(a=>a.agrupacion_id).join(', ')||'Sin espacios')+'</p>').join('');
+ $('adminHistorial').innerHTML=h.data.map(x=>'<p>'+escapeHTML(new Date(x.fecha).toLocaleString('es-CO'))+' · '+escapeHTML(adminEmpleados.find(e=>e.user_id===x.empleado)?.responsable_id||x.empleado)+' · '+escapeHTML(x.rol_anterior+' → '+x.rol_nuevo)+' · '+escapeHTML((x.espacios_anteriores||[]).join(', ')+' → '+(x.espacios_nuevos||[]).join(', '))+'</p>').join('')||'<p class="hint">Sin reasignaciones registradas.</p>';
+ adminCargarEmpleado();
+}
+function adminCargarEmpleado(){const e=adminEmpleados.find(e=>e.user_id===$('adminEmpleado').value);if(!e)return;$('adminRol').value=e.rol;adminSeleccion=new Set(adminAsignaciones.filter(a=>a.user_id===e.user_id).map(a=>a.agrupacion_id));$('adminProyecto').value='';adminMostrarEspacios();}
+function adminMostrarEspacios(){const vendedor=$('adminRol').value==='vendedor';$('adminProyecto').disabled=!vendedor;const box=$('adminEspacios');box.replaceChildren();if(!vendedor){box.textContent='Los permisos se asignan automáticamente según el rol.';return;}const p=$('adminProyecto').value;for(const g of datos.groups.filter(g=>['PRY-A','PRY-B','PRY-C','PRY-D'].includes(g.Proyecto_ID)&&(!p||g.Proyecto_ID===p))){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.style.width='auto';input.checked=adminSeleccion.has(g.Agrupacion_ID);input.addEventListener('change',()=>{if(input.checked)adminSeleccion.add(g.Agrupacion_ID);else adminSeleccion.delete(g.Agrupacion_ID);});label.style.display='block';label.append(input,document.createTextNode(' '+g.Agrupacion_ID+' · '+(g.Tipo||'')));box.append(label);}}
+document.addEventListener('DOMContentLoaded',()=>{if(!$('responsablesForm'))return;$('adminEmpleado').addEventListener('change',adminCargarEmpleado);$('adminRol').addEventListener('change',adminMostrarEspacios);$('adminProyecto').addEventListener('change',()=>{const p=$('adminProyecto').value;if(p)adminSeleccion=new Set(datos.groups.filter(g=>g.Proyecto_ID===p).map(g=>g.Agrupacion_ID));adminMostrarEspacios();});$('responsablesForm').addEventListener('submit',async e=>{e.preventDefault();if(perfilActual?.rol!=='administrador')return;const b=$('adminGuardar'),m=$('adminMensaje');if(b.disabled)return;const rol=$('adminRol').value,espacios=[...adminSeleccion];if(rol==='vendedor'&&!espacios.length){m.textContent='Selecciona al menos un espacio.';return;}if(!confirm('¿Guardar el nuevo rol y reemplazar las asignaciones anteriores?'))return;b.disabled=true;try{const {error}=await dbClient.rpc('reasignar_empleado',{p_usuario:$('adminEmpleado').value,p_rol:rol,p_espacios:espacios});if(error)throw error;await cargarAdminResponsables();m.textContent='Asignación guardada correctamente.';}catch(err){m.textContent=err.message;}finally{b.disabled=false;}});});
