@@ -74,7 +74,7 @@ function mostrarMovimientos(){const tbody=$('movementBody');tbody.innerHTML='';d
 function exportarCSV(){const cols=['Codigo','Proyecto_ID','Agrupacion_ID','Espacio','Elemento','Categoria','Cantidad','Estado_fisico','Estado_gestion','Valor_unitario_COP','Valor_total_COP','Fecha_compra','Proveedor','Reparaciones','Foto_URL','Observaciones'];const rows=datos.inventory.map(i=>cols.map(c=>'"'+String(i[c]??'').replace(/"/g,'""')+'"').join(';'));const blob=new Blob(['\uFEFF'+cols.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});descargarBlob(blob,'inventario_conaltura.csv');}
 function descargarRespaldo(){descargarBlob(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}),'respaldo_conaltura.json');}
 function descargarBlob(blob,nombre){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=nombre;a.click();URL.revokeObjectURL(url);}
-function actualizarPantalla(){actualizarResumen();mostrarInventario();mostrarMovimientos();}
+function actualizarPantalla(){actualizarResumen();mostrarInventario();mostrarMovimientos();mostrarInventarioPlanner();}
 async function entrar(email,password){const {error}=await dbClient.auth.signInWithPassword({email,password});if(error)throw error;}
 async function cargarSesion(session){
  if(!session){perfilActual=null;$('authPanel').hidden=false;$('appShell').hidden=true;$('profileStatus').textContent='Sin sesión';return;}
@@ -134,3 +134,19 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("plannerFrame").src = enlaceGuardado;
   }
 });
+
+function mostrarInventarioPlanner(){
+ const selector=$('plannerInventoryProject'), resumen=$('plannerInventorySummary'), lista=$('plannerInventoryList');
+ if(!selector||!resumen||!lista)return;
+ const anterior=selector.value;
+ const proyectos=['PRY-A','PRY-B','PRY-C','PRY-D'].filter(id=>datos.projects.some(p=>p.Proyecto_ID===id));
+ selector.innerHTML=proyectos.map(id=>'<option value="'+id+'">Proyecto '+id.slice(-1)+'</option>').join('');
+ if(proyectos.includes(anterior))selector.value=anterior;
+ const filas=datos.inventory.filter(i=>i.Proyecto_ID===selector.value);
+ const tipos=[['demo-good','Bueno'],['demo-fair','Regular'],['demo-warn','En reparación'],['demo-bad','Dañado'],['demo-na','N/A o sin definir']];
+ const tipo=i=>i.Estado_gestion==='En reparación'?2:i.Estado_fisico==='Dañado'?3:i.Estado_fisico==='Regular'?1:i.Estado_fisico==='Bueno'?0:4;
+ const conteos=[0,0,0,0,0];filas.forEach(i=>conteos[tipo(i)]++);
+ resumen.innerHTML=tipos.map(([clase,nombre],n)=>'<div class="'+clase+'"><strong>'+conteos[n]+'</strong><span>'+nombre+'</span></div>').join('');
+ lista.innerHTML=filas.map(i=>{const [clase,nombre]=tipos[tipo(i)];return '<article class="demo-item" role="listitem"><div><strong>'+escapeHTML(i.Elemento)+'</strong><small>'+escapeHTML(i.Codigo)+' · '+escapeHTML(i.Agrupacion_ID)+' · '+escapeHTML(i.Espacio||'Sin espacio')+' · '+escapeHTML(i.Cantidad)+' unidades</small><small>Gestión: '+escapeHTML(i.Estado_gestion||'Sin definir')+'</small></div><span class="demo-state '+clase+'">'+escapeHTML(tipo(i)===4?(i.Estado_fisico||'Sin definir'):nombre)+'</span></article>';}).join('')||'<p class="hint">No hay elementos autorizados para este proyecto.</p>';
+}
+document.addEventListener('DOMContentLoaded',()=>{ $('plannerInventoryProject')?.addEventListener('change',mostrarInventarioPlanner); });
