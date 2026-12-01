@@ -105,7 +105,10 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
 #authPanel{padding:24px 20px;margin:24px auto!important}
 }
 </style>
-</head>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+#salaA[hidden]{display:none!important}#salaA model-viewer{width:100%;height:clamp(340px,55vw,650px);background:#e9eff1;border-radius:12px}#salaA .pin{border:2px solid white;border-radius:50%;width:24px;height:24px;background:var(--pin,#64748b);color:white;box-shadow:0 0 0 5px color-mix(in srgb,var(--pin) 25%,transparent);cursor:pointer;animation:salaPulse 2s infinite} @keyframes salaPulse{50%{box-shadow:0 0 0 9px transparent}}@media(prefers-reduced-motion:reduce){#salaA .pin{animation:none}}#salaA .pin[hidden]{display:none}#salaA select{max-width:100%}#salaA:fullscreen{background:white;overflow:auto}#salaA:fullscreen model-viewer{height:75vh}
+</style></head>
 <body>
 
   <section id="authPanel" class="panel" style="max-width:520px;margin:40px auto">
@@ -187,7 +190,17 @@ main.container>section.module-fold{padding:0;overflow:hidden;min-width:0}
 
 <section id="adminResponsables" class="panel" hidden><div class="section-head"><div><p class="eyebrow">ADMINISTRACIÓN</p><h2>Empleados y responsabilidades</h2></div></div><p class="hint">Reasigna permisos de acceso sin mover artículos. Los espacios seleccionados sustituyen las asignaciones anteriores.</p><form id="responsablesForm" class="form-grid"><label>Empleado<select id="adminEmpleado" required></select></label><label>Rol<select id="adminRol"><option value="vendedor">Vendedor</option><option value="bodega">Bodega</option><option value="compras">Compras</option><option value="comercial">Mercadeo</option><option value="finanzas">Finanzas</option><option value="inactivo">Inactivo</option></select></label><label>Proyecto<select id="adminProyecto"><option value="">Todos los proyectos</option><option value="PRY-A">Proyecto A</option><option value="PRY-B">Proyecto B</option><option value="PRY-C">Proyecto C</option><option value="PRY-D">Proyecto D</option></select></label><div class="wide" id="adminEspacios"></div><button class="btn wide" id="adminGuardar" type="submit">Guardar asignación</button><p class="hint wide" id="adminMensaje" role="status"></p></form><h3>Distribución actual</h3><div id="adminDistribucion"></div><h3>Historial de reasignaciones</h3><div id="adminHistorial"></div></section>
     <!-- MÓDULO 05: PLANNER 5D -->
-    <section class="planner-container">
+    <section id="salaA" class="panel" hidden>
+<p class="eyebrow">PROYECTO A · DEMOSTRACIÓN EXPERIMENTAL</p><h2>Sala de ventas 3D</h2>
+<p class="hint">Distribución simulada; los estados se consultan del inventario autorizado. Las posiciones son ilustrativas, no un levantamiento real.</p>
+<button type="button" class="btn" id="salaToggle">Mostrar / ocultar modelo 3D</button>
+<div id="salaContenido">
+<model-viewer id="salaModelo" alt="Sala de ventas simulada del proyecto A" camera-controls touch-action="pan-y" camera-orbit="35deg 55deg auto" shadow-intensity="0.8" loading="lazy"></model-viewer>
+<p class="hint" id="salaError" role="status"></p><button type="button" class="action" id="salaAmpliar">Ampliar visor</button>
+<p class="hint">Verde: bueno · amarillo: regular · naranja: reparación · rojo: dañado · gris: sin estado. Pulsa un punto para consultar el artículo.</p>
+<div id="salaDetalle" aria-live="polite"></div><label>Consultar cualquier artículo del Proyecto A<select id="salaArticulo"></select></label>
+</div></section>
+<section class="planner-container">
       <h2>MODELO 3D DEL PROYECTO</h2>
 
       <div class="planner-controls">
