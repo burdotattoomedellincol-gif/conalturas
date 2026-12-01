@@ -190,20 +190,26 @@ document.addEventListener('DOMContentLoaded',()=>{const f=$('novedadForm');if(!f
 function mostrarSalaA(){
  const root=$('salaA'), viewer=$('salaModelo'), sel=$('salaArticulo'), detail=$('salaDetalle');
  if(!root)return;
- const rows=datos.inventory.filter(i=>i.Proyecto_ID==='PRY-A');
- const allowed=perfilActual?.rol==='administrador'||(perfilActual?.rol==='vendedor'&&(rows.length>0||datos.groups.some(g=>g.Proyecto_ID==='PRY-A'&&g.Responsable_ID===perfilActual.responsable_id)));
+ const project=$('salaProyecto'), prev=project.value;
+ const ids=['PRY-A','PRY-B','PRY-C','PRY-D'].filter(id=>perfilActual?.rol==='administrador'||(perfilActual?.rol==='vendedor'&&(datos.inventory.some(i=>i.Proyecto_ID===id)||datos.groups.some(g=>g.Proyecto_ID===id&&g.Responsable_ID===perfilActual.responsable_id))));
+ project.replaceChildren(...ids.map(id=>new Option('Proyecto '+id.slice(-1),id)));
+ if(ids.includes(prev))project.value=prev;
+ const id=project.value, letter=id.slice(-1), rows=datos.inventory.filter(i=>i.Proyecto_ID===id);
+ const allowed=ids.length>0;
+ project.onchange=()=>{mostrarSalaA();const s=$('plannerInventoryProject');if([...s.options].some(o=>o.value===project.value)){s.value=project.value;mostrarInventarioPlanner();}};
+ $('salaNota').textContent=letter==='A'?'Proyecto A: sala del apartamento modelo; no hay inventario de sala de ventas registrado.':'Sala de ventas: geometría esquemática por zonas y códigos. Las cantidades se consultan en la ficha.';
  root.hidden=!allowed;
  viewer.querySelectorAll('.pin').forEach(b=>b.remove());detail.replaceChildren();sel.replaceChildren();
  if(!allowed){viewer.removeAttribute('src');return;}
- if(!viewer.getAttribute('src'))viewer.setAttribute('src','./modelos/sala_proyecto_a.glb');
+ const src='./modelos/sala_proyecto_'+letter.toLowerCase()+'.glb';if(viewer.getAttribute('src')!==src)viewer.setAttribute('src',src);
  const state=i=>i.Estado_gestion==='En reparación'?['En reparación','#c65d13']:i.Estado_fisico==='Dañado'?['Dañado','#dc2626']:i.Estado_fisico==='Regular'?['Regular','#b58900']:i.Estado_fisico==='Bueno'?['Bueno','#16803d']:[i.Estado_fisico||'Sin definir','#64748b'];
  function show(i){if(!i)return;sel.value=i.Codigo;const [label,color]=state(i);detail.innerHTML='<article class="demo-item"><div><strong>'+escapeHTML(i.Elemento)+'</strong><small>'+escapeHTML(i.Codigo)+' · '+escapeHTML(i.Espacio||i.Agrupacion_ID)+' · '+escapeHTML(i.Cantidad)+' unidades</small><small>'+escapeHTML(dinero(i.Valor_total_COP))+'</small></div><strong style="color:'+color+'">'+escapeHTML(label)+'</strong>'+(perfilActual.rol==='vendedor'?'<button class="action" data-novedad="'+escapeHTML(i.Codigo)+'">Reportar novedad</button>':'')+'</article>';vincularNovedades(detail);}
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecciona un artículo';sel.append(placeholder);
  rows.forEach(i=>{const o=document.createElement('option');o.value=i.Codigo;o.textContent=i.Elemento+' · '+i.Codigo+' · '+state(i)[0];sel.append(o);});
  sel.onchange=()=>show(rows.find(i=>i.Codigo===sel.value));
- const slots=[[/sof[aá]/i,'-3.7 1 1.2'],[/recepci[oó]n/i,'0 1.4 2.5'],[/escritorio/i,'-2 1.1 -2'],[/escritorio/i,'2 1.1 -2'],[/silla/i,'-2 .95 -1.2'],[/silla/i,'2 .95 -1.2'],[/mesa/i,'3 1.1 1.5'],[/monitor|pantalla|computador/i,'2 1.45 -2'],[/planta|matera/i,'4.4 1.4 3.4']];
- const used=new Set();slots.forEach(([re,pos],n)=>{const i=rows.find(x=>!used.has(x.Codigo)&&re.test(x.Elemento||''));if(!i)return;used.add(i.Codigo);const [label,color]=state(i),b=document.createElement('button');b.type='button';b.className='pin';b.slot='hotspot-'+n;b.dataset.position=pos+'m';b.setAttribute('data-position',pos.split(' ').map(x=>x+'m').join(' '));b.setAttribute('data-normal','0 1 0');b.style.setProperty('--pin',color);b.title=i.Elemento+' · '+label;b.setAttribute('aria-label',b.title);b.textContent='•';b.onclick=()=>show(i);viewer.append(b);});
+ const positions=typeof SALA_POSICIONES==='undefined'?{}:SALA_POSICIONES[letter]||{};
+ const used=new Set();rows.forEach((i,n)=>{const pos=positions[i.Codigo];if(!pos)return;used.add(i.Codigo);const [label,color]=state(i),b=document.createElement('button');b.type='button';b.className='pin';b.slot='hotspot-'+n;b.setAttribute('data-position',pos.map(x=>x+'m').join(' '));b.setAttribute('data-normal','0 1 0');b.style.setProperty('--pin',color);b.title=i.Elemento+' · '+label;b.setAttribute('aria-label',b.title);b.textContent='•';b.onclick=()=>show(i);viewer.append(b);});
  if(!rows.length)detail.textContent='No hay artículos autorizados para mostrar.';
- else if(!used.size)detail.textContent='No hay coincidencias de mobiliario para colocar puntos; consulta los artículos en el selector.';
+ else if(!used.size)detail.textContent='No hay artículos autorizados con posición en este modelo; consulta el selector.';
 }
 document.addEventListener('DOMContentLoaded',()=>{const v=$('salaModelo');if(!v)return;v.addEventListener('error',()=>{$('salaError').textContent='No se pudo cargar el modelo. Puedes seguir utilizando Planner 5D.';});v.addEventListener('load',()=>{$('salaError').textContent='';});$('salaToggle').onclick=()=>{$('salaContenido').hidden=!$('salaContenido').hidden;};$('salaAmpliar').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('salaA').requestFullscreen();}catch{$('salaError').textContent='Pantalla completa no disponible en este dispositivo.';}};});
